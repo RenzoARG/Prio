@@ -1,0 +1,52 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <title>Prio</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <div id="header">
+    <span class="title">Prio</span>
+    <span class="chip">Monitoreo: ACTIVO</span>
+    <span class="chip admin-chip" id="adminChip">Administrador: Verificando...</span>
+    <label class="autostart-label"><input type="checkbox" id="autoLaunchCheckbox" /> Arrancar con Windows</label>
+  </div>
+
+  <div class="section">
+    <div class="section-title">Procesos activos <span class="hint">(click derecho para asignar prioridad)</span></div>
+    <div class="table-wrap">
+      <table id="processTable">
+        <thead>
+          <tr><th>Nombre</th><th>Prioridad actual</th></tr>
+        </thead>
+        <tbody id="processBody"></tbody>
+      </table>
+    </div>
+  </div>
+
+  <div class="section">
+    <div class="section-title">Reglas activas</div>
+    <div class="table-wrap">
+      <table id="rulesTable">
+        <thead>
+          <tr><th>Proceso</th><th>Objetivo</th><th>Actual</th><th>Estado</th><th></th></tr>
+        </thead>
+        <tbody id="rulesBody"></tbody>
+      </table>
+    </div>
+  </div>
+
+  <div id="contextMenu" class="context-menu">
+    <div class="context-menu-title" id="contextTitle">Asignar prioridad</div>
+    <div class="context-menu-item" data-priority="Idle">Idle</div>
+    <div class="context-menu-item" data-priority="BelowNormal">Below Normal</div>
+    <div class="context-menu-item" data-priority="Normal">Normal</div>
+    <div class="context-menu-item" data-priority="AboveNormal">Above Normal</div>
+    <div class="context-menu-item" data-priority="High">High</div>
+    <div class="context-menu-item" data-priority="Realtime">Realtime</div>
+  </div>
+
+  <script src="renderer.js"></script>
+</body>
+</html>
