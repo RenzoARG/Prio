@@ -50,6 +50,15 @@ async function init() {
   await loadProcesses();
   await loadRules();
 
+  // Tick inicial para poblar estados de las reglas
+  try {
+    const initialStates = await API.tickNow();
+    states = initialStates || {};
+    renderRules();
+  } catch (e) {
+    console.error('Error en tick inicial:', e);
+  }
+
   // Refresco automatico de la lista de procesos (cada 3s)
   setInterval(async () => {
     if (!contextMenu.classList.contains('open')) {
@@ -60,10 +69,11 @@ async function init() {
   // Actualizaciones del monitoreo (en vivo)
   API.onMonitorUpdate((data) => {
     rules = data.rules || {};
-    states = data.states || {};
+    states = data.states || states;
     renderRules();
     renderProcesses(); // resaltar los que ya tienen regla
   });
+
 
   // Click derecho en una fila
   processBody.addEventListener('contextmenu', (e) => {

@@ -70,10 +70,15 @@ $result = @{}
 foreach ($name in $rules.Keys) {
   $proc = Get-Process -Name $name -ErrorAction SilentlyContinue | Select-Object -First 1
   if ($proc) {
-    $proc.PriorityClass = $rules[$name]
-    $proc.Refresh()
+    try {
+      $proc.PriorityClass = $rules[$name]
+      $proc.Refresh()
+      $current = $proc.PriorityClass.ToString()
+    } catch {
+      $current = 'Sin permiso'
+    }
     $result[$name] = @{
-      current = $proc.PriorityClass.ToString()
+      current = $current
       target = $rules[$name]
       running = $true
     }
@@ -104,9 +109,25 @@ function checkAdmin() {
 }
 
 function getProcessList() {
-  return runPowerShell(
-    'Get-Process | Group-Object ProcessName | ForEach-Object { [PSCustomObject]@{ ProcessName = $_.Name; PriorityClass = $_.Group[0].PriorityClass.ToString() } } | Sort-Object ProcessName | ConvertTo-Json'
-  );
+  // try/catch por proceso: Vanguard tiene procesos protegidos que tiran
+  // "Access is denied" al leer PriorityClass y rompian todo el pipeline.
+  const script = `
+$out = @()
+foreach ($p in (Get-Process -ErrorAction SilentlyContinue)) {
+  try { $pc = $p.PriorityClass.ToString() } catch { $pc = 'Protegido' }
+  $out += [PSCustomObject]@{ ProcessName = $p.ProcessName; PriorityClass = $pc }
+}
+$seen = @{}
+$final = @()
+foreach ($o in ($out | Sort-Object ProcessName)) {
+  if (-not $seen.ContainsKey($o.ProcessName)) {
+    $seen[$o.ProcessName] = $true
+    $final += $o
+  }
+}
+$final | ConvertTo-Json
+`;
+  return runPowerShell(script);
 }
 
 // --- Ventana principal ---
@@ -211,12 +232,10 @@ function createTray() {
 
 // --- Monitoreo ---
 
-let renderers = new Set();
-
 function notifyRenderers(data) {
-  renderers.forEach((webContents) => {
-    if (!webContents.isDestroyed()) {
-      webContents.send('monitor-update', data);
+  BrowserWindow.getAllWindows().forEach((win) => {
+    if (!win.isDestroyed() && win.webContents) {
+      win.webContents.send('monitor-update', data);
     }
   });
 }
@@ -314,12 +333,6 @@ ipcMain.handle('set-auto-launch', async (event, enabled) => {
   if (enabled) await autoLauncher.enable();
   else await autoLauncher.disable();
   return { ok: true, enabled };
-});
-
-// Registro de renderers para enviar actualizaciones
-ipcMain.on('renderer-ready', (event) => {
-  renderers.add(event.sender);
-  event.sender.on('destroyed', () => renderers.delete(event.sender));
 });
 
 // --- Ciclo de vida ---
