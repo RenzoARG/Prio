@@ -22,6 +22,7 @@
     "electron-store": "^8.1.0"
   },
   "build": {
+    "publish": "never",
     "appId": "com.prio.app",
     "productName": "Prio",
     "win": {
