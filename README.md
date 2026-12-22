@@ -2,11 +2,11 @@
 
 **¿League te anda como el tuje? Sorpresa: ¡es Vanguard!**
 
-Resulta que Riot prioriza su anticheat antes que la calidad de juego. Entonces tu PC le da prioridad alta al `vgc` y al juego le queda lo que sobra. Prio existe para acomodar eso.
+Resulta que Riot prioriza su anticheat antes que la calidad de juego. Entonces tu PC le da prioridad alta al `vgc` y al juego le queda lo que sobra. Prio existe para acomodar eso y que juegues sin picos de lag.
 
 **Prio** es una app minimalista de Windows que vive en la bandeja del sistema (tray) y les fija la prioridad que vos elijas a los procesos, automáticamente, cada 5 segundos.
 
-##¿Qué hace
+## Que hace
 
 - Muestra una lista estilo Task Manager con todos los procesos activos y su prioridad actual.
 - Click derecho sobre un proceso → **Asignar prioridad** → pasa a la lista de **Reglas activas**.
@@ -16,72 +16,46 @@ Resulta que Riot prioriza su anticheat antes que la calidad de juego. Entonces t
 - Instancia única: si ya está abierto, se enfoca la ventana existente en vez de abrir otro.
 - Bajo consumo: una sola consulta por ciclo, no escanea todo el sistema constantemente.
 
-## Como acomodar Vanguard (lo que viniste a hacer)
+## Como acomodar Vanguard (lo que viniste a hacer, anti-picos-de-lag)
 
 Cuando tengas el League abierto, buscá estos dos procesos en la lista y hacé click derecho sobre cada uno:
 
 | Proceso en la lista | Prioridad a elegir | Por qué |
 |---------------------|--------------------|---------|
 | `vgc` | **Normal** | El servicio de Vanguard. Bajarle el priority al anticheat que se cree dueño de tu PC |
-| `League of Legends` | **Normal** | El proceso del juego (aparece con ese nombre, con espacio). Evita que quede en Baja |
+| `League of Legends` | **Normal** | El proceso del juego (aparece con ese nombre, con espacio). Evita los picos de lag cuando lo ponen en Baja |
 
 Los nombres van **sin `.exe`**, tal como aparecen en la lista de Prio / Administrador de tareas.
 
- Pasos:
- 1. Abrí Prio (como administrador) con el League corriendo.
- 2. En "Procesos activos" buscá `vgc` → click derecho → **Normal**.
- 3. Buscá `League of Legends` → click derecho → **Normal**.
- 4. Listo: aparecen en "Reglas activas" en estado **OK** y Prio se encarga de mantenerlos así.
+Pasos:
+ 1. Descargá el exe de **Releases** (ver abajo) y ejecutalo **como administrador**.
+ 2. Abrí Prio con el League corriendo.
+ 3. En "Procesos activos" buscá `vgc` → click derecho → **Normal**.
+ 4. Buscá `League of Legends` → click derecho → **Normal**.
+ 5. Listo: aparecen en "Reglas activas" en estado **OK** y Prio se encarga de mantenerlos así, aunque el Administrador de tareas intente cambiarlos.
 
-Si jugás Valorant, lo mismo con `vgc` ya alcanza.
+Si jugás Valorant, con `vgc` en Normal ya alcanza.
+
+## Descarga e instalacion
+
+Andá a la pestaña **[Releases](../../releases)** y descargá una de estas opciones:
+
+- **Prio Setup x64.exe** — instalador (NSIS). Te crea acceso directo en el escritorio.
+- **Prio x64.exe** — versión portable, se corre directamente sin instalar.
+
+**Importante:** ejecutalo siempre **como administrador** (clic derecho → Ejecutar como administrador). Si no, Prio no podrá cambiar la prioridad de procesos como `vgc`. El header muestra "Administrador: SI" en verde cuando está todo bien.
+
+Tildá **Arrancar con Windows** si querés que se inicie solo, oculto en el tray.
 
 ## Requisitos
 
-- Windows 10 / 11
-- **Ejecutar como administrador** (obligatorio: cambiar prioridad de procesos ajenos requiere permisos elevados). El header muestra "Administrador: SI" en verde cuando está todo bien.
-
-## Cómo usarlo (desde el código)
-
-1. Descargá/cloná este repositorio.
-2. Abrí una terminal (PowerShell o CMD) **como administrador** dentro de la carpeta.
-3. Instalá dependencias:
-
-   ```powershell
-   npm install
-   ```
-
-4. Iniciá la app:
-
-   ```powershell
-   npm start
-   ```
-
-5. Tildá **Arrancar con Windows** si querés que se inicie solo (oculto en el tray).
-6. Minimizá o cerrá la ventana: Prio sigue corriendo en el tray haciendo su trabajo.
-
-## Instalador .exe
-
-Los releases de GitHub traen un instalador (NSIS) y una versión portable. También podés compilarlo vos:
-
-```powershell
-npm run dist
-```
-
-El resultado queda en `dist/`. (En Windows sin "Modo desarrollador" el build local puede quejarse por symlinks; en GitHub Actions funciona sin problema.)
-
-Para generar un release automático, pusheá un tag:
-
-```powershell
-git tag v1.0.0
-git push origin v1.0.0
-```
-
-El workflow `.github/workflows/release.yml` compila y sube los `.exe` a la pestaña Releases.
+- Windows 10 / 11 (x64)
+- Permisos de administrador
 
 ## Advertencia
 
-Esta app requiere derechos de administrador para funcionar. Si no se ejecuta como admin, no podrá cambiar la prioridad de procesos como `vgc`.
+Esta app requiere derechos de administrador para funcionar. Usala bajo tu propio riesgo.
 
 ---
 
-Hecho con Electron + Node.js. Código abierto, úsalo bajo tu propio riesgo.
+Hecho con Electron + Node.js. Codigo abierto.
