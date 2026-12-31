@@ -1,7 +1,7 @@
 {
   "name": "prio",
   "productName": "Prio",
-  "version": "1.0.0",
+  "version": "1.0.2",
   "description": "App minimalista de tray para cambiar la prioridad de procesos automaticamente",
   "main": "main.js",
   "scripts": {
