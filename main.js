@@ -46,9 +46,24 @@ function runPowerShell(command) {
       timeout: 15000,
     }, (error, stdout, stderr) => {
       if (error) {
-        reject(error);
+        // Log el error pero no rechazar completamente - permite que la app siga funcionando
+        console.error('Error en PowerShell:', error.message, stderr?.substring(0, 200));
+        // Si el error es porque el comando falló, intentarparse JSON vacío
+        if (stderr && stderr.includes('Command failed')) {
+          resolve('{}');
+        } else {
+          reject(error);
+        }
       } else {
-        resolve(stdout.trim());
+        // Limpiar el output y asegurar que sea JSON válido
+        const result = stdout.trim();
+        try {
+          JSON.parse(result); // Validar que sea JSON
+        } catch {
+          // Si no es JSON válido, devolver vacío
+          resolve('{}');
+        }
+        resolve(result);
       }
     });
   });
@@ -63,42 +78,60 @@ function buildMonitorScript(rules) {
   const entries = Object.entries(rules);
   if (entries.length === 0) return '@{} | ConvertTo-Json';
 
-  // Construye un hashtable de reglas con comillas simples (evita conflictos de quoting)
-  const rulePairs = entries.map(([name, prio]) => `'${name}' = '${prio}'`).join('; ');
+  // Limpiar nombres de procesos: remover caracteres que puedan romper el quoting del PowerShell
+  const safeEntries = entries.map(([name, prio]) => {
+    // Escape single quotes and special characters for PowerShell
+    const safeName = name.replace(/'/g, "''"); // Escape single quotes in PowerShell
+    const safePrio = prio.replace(/'/g, "''");
+    return `'${safeName}' = '${safePrio}'`;
+  }).join('; ');
+
   const script = `
-$rules = @{ ${rulePairs} }
+$rules = @{ ${safeEntries} }
 $result = @{}
 foreach ($name in $rules.Keys) {
-  $procs = Get-Process -Name $name -ErrorAction SilentlyContinue
-  if ($procs) {
-    $applied = 0
-    $failed = 0
-    $current = 'Desconocido'
-    foreach ($proc in $procs) {
-      try {
-        $proc.PriorityClass = $rules[$name]
-        $proc.Refresh()
-        $current = $proc.PriorityClass.ToString()
-        $applied++
-      } catch {
-        $failed++
+  try {
+    $procs = Get-Process -Name $name -ErrorAction SilentlyContinue
+    if ($procs) {
+      $applied = 0
+      $failed = 0
+      $current = 'Desconocido'
+      foreach ($proc in $procs) {
+        try {
+          $proc.PriorityClass = $rules[$name]
+          $proc.Refresh()
+          $current = $proc.PriorityClass.ToString()
+          $applied++
+        } catch {
+          $failed++
+        }
+      }
+      $result[$name] = @{
+        current = $current
+        target = $rules[$name]
+        running = $true
+        applied = $applied
+        failed = $failed
+        count = $procs.Count
+      }
+    } else {
+      $result[$name] = @{
+        current = $null
+        target = $rules[$name]
+        running = $false
+        applied = 0
+        failed = 0
+        count = 0
       }
     }
+  } catch {
+    // Si falla completamente este par de regla, registrar y continuar
     $result[$name] = @{
-      current = $current
+      current = 'Error'
       target = $rules[$name]
-      running = $true
-      applied = $applied
-      failed = $failed
-      count = $procs.Count
-    }
-  } else {
-    $result[$name] = @{
-      current = $null
-      target = $rules[$name]
-      running = $false
+      running = false
       applied = 0
-      failed = 0
+      failed = 1
       count = 0
     }
   }

@@ -16,7 +16,7 @@ async function init() {
   // Verificar permisos con timeout de seguridad (nunca se queda colgado)
   const isAdmin = await Promise.race([
     API.checkAdmin(),
-    new Promise((resolve) => setTimeout(() => resolve('timeout'), 5000)),
+    new Promise((resolve) => setTimeout(() => resolve('timeout'), 8000)),
   ]);
   if (isAdmin === 'timeout') {
     adminChip.textContent = 'Administrador: No se pudo verificar';
@@ -54,9 +54,12 @@ async function init() {
   try {
     const initialStates = await API.tickNow();
     states = initialStates || {};
+    // Asegurar que rules también tenga un valor inicial
+    rules = initialStates?.rules || {};
     renderRules();
   } catch (e) {
     console.error('Error en tick inicial:', e);
+    // Si falla el tick inicial, las reglas se poblarán con las cargadas desde storage
   }
 
   // Refresco automatico de la lista de procesos (cada 3s)
@@ -68,7 +71,7 @@ async function init() {
 
   // Actualizaciones del monitoreo (en vivo)
   API.onMonitorUpdate((data) => {
-    rules = data.rules || {};
+    rules = data.rules || rules;
     states = data.states || states;
     renderRules();
     renderProcesses(); // resaltar los que ya tienen regla
@@ -150,7 +153,7 @@ function renderRules() {
   Object.keys(rules).forEach((name) => {
     const target = rules[name];
     const state = states[name] || {};
-    const current = state.current || '-';
+    const current = state.current !== undefined && state.current !== null ? state.current : '-';
     const running = state.running === true;
 
     const tr = document.createElement('tr');
@@ -159,20 +162,23 @@ function renderRules() {
     tdName.textContent = name;
 
     const tdTarget = document.createElement('td');
-    tdTarget.textContent = target;
+    tdTarget.textContent = target || '-';
 
     const tdCurrent = document.createElement('td');
     tdCurrent.textContent = current;
 
     const tdStatus = document.createElement('td');
-    const count = state.count || 0;
-    const applied = state.applied || 0;
+    const count = state.count !== undefined && state.count !== null ? state.count : 0;
+    const applied = state.applied !== undefined && state.applied !== null ? state.applied : 0;
+    // Comparar adecuadamente: si ambos son undefined/tratados como cadena, manejarlo
+    const currentMatch = running && current !== '-' && target !== '-' ? current === target : false;
     tdStatus.textContent = running
-      ? current === target
+      ? currentMatch
         ? `OK (${count} procesos)`
         : 'Ajustando'
       : 'No detectado';
-    tdStatus.style.color = running ? (current === target ? '#2e7d32' : '#e69500') : '#999';
+    // Color: solo verde/oscuro si hay una coincidencia real, amarillo si está ajustándose, gris si no hay detección
+    tdStatus.style.color = running ? (currentMatch ? '#2e7d32' : '#e69500') : '#999';
 
     const tdAction = document.createElement('td');
     const btn = document.createElement('button');
