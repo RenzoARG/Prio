@@ -165,7 +165,13 @@ function renderRules() {
     tdCurrent.textContent = current;
 
     const tdStatus = document.createElement('td');
-    tdStatus.textContent = running ? (current === target ? 'OK' : 'Ajustando') : 'No detectado';
+    const count = state.count || 0;
+    const applied = state.applied || 0;
+    tdStatus.textContent = running
+      ? current === target
+        ? `OK (${count} procesos)`
+        : 'Ajustando'
+      : 'No detectado';
     tdStatus.style.color = running ? (current === target ? '#2e7d32' : '#e69500') : '#999';
 
     const tdAction = document.createElement('td');

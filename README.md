@@ -11,6 +11,7 @@ Resulta que Riot prioriza su anticheat antes que la calidad de juego. Entonces t
 - Muestra una lista estilo Task Manager con todos los procesos activos y su prioridad actual.
 - Click derecho sobre un proceso → **Asignar prioridad** → pasa a la lista de **Reglas activas**.
 - Les aplica la prioridad objetivo automáticamente cada 5 segundos (aunque lo cambies desde el Administrador de tareas, Prio lo revierte).
+- Si existen varios procesos con el mismo nombre (ej. múltiples `chrome.exe`), la prioridad se aplica a **todos** ellos, no solo al primero.
 - Vive en el tray: al darle "X" o minimizar, no se cierra, se queda ahí esperando.
 - Opción **Arrancar con Windows**: cuando activás el checkbox, Prio inicia oculto (solo en el tray, sin ventana).
 - Instancia única: si ya está abierto, se enfoca la ventana existente en vez de abrir otro.

@@ -57,6 +57,7 @@ function runPowerShell(command) {
 /**
  * Ejecuta un único bloque de PowerShell que aplica TODAS las reglas de una vez
  * y devuelve un JSON con el estado actual de cada proceso.
+ * Aplica la prioridad a TODOS los procesos que coincidan con el nombre (ej. todos los chrome.exe).
  */
 function buildMonitorScript(rules) {
   const entries = Object.entries(rules);
@@ -68,25 +69,37 @@ function buildMonitorScript(rules) {
 $rules = @{ ${rulePairs} }
 $result = @{}
 foreach ($name in $rules.Keys) {
-  $proc = Get-Process -Name $name -ErrorAction SilentlyContinue | Select-Object -First 1
-  if ($proc) {
-    try {
-      $proc.PriorityClass = $rules[$name]
-      $proc.Refresh()
-      $current = $proc.PriorityClass.ToString()
-    } catch {
-      $current = 'Sin permiso'
+  $procs = Get-Process -Name $name -ErrorAction SilentlyContinue
+  if ($procs) {
+    $applied = 0
+    $failed = 0
+    $current = 'Desconocido'
+    foreach ($proc in $procs) {
+      try {
+        $proc.PriorityClass = $rules[$name]
+        $proc.Refresh()
+        $current = $proc.PriorityClass.ToString()
+        $applied++
+      } catch {
+        $failed++
+      }
     }
     $result[$name] = @{
       current = $current
       target = $rules[$name]
       running = $true
+      applied = $applied
+      failed = $failed
+      count = $procs.Count
     }
   } else {
     $result[$name] = @{
       current = $null
       target = $rules[$name]
       running = $false
+      applied = 0
+      failed = 0
+      count = 0
     }
   }
 }
