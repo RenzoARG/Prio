@@ -1,5 +1,11 @@
 # Prio
 
+**🆕 Versión 1.0.3 - Bug fixes críticos**
+
+Se solucionaron dos errores importantes:
+- **Timeout de permisos administrativos**: El check de ahora usa 8s en lugar de 5s, evitando falsos negativos
+- **Estabilidad en el cambio de prioridades**: La interfaz ya no se tilda al asignar prioridades, y PowerShell maneja gracefully cuándo un proceso no está corriendo
+
 **¿League te anda como el tuje? Sorpresa: ¡es Vanguard!**
 
 Resulta que Riot prioriza su anticheat antes que la calidad de juego. Entonces tu PC le da prioridad alta al `vgc` y al juego le queda lo que sobra. Prio existe para acomodar eso y que juegues sin picos de lag.
